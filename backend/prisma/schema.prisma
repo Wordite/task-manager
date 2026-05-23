@@ -1,0 +1,35 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model WorkType {
+  id        String         @id @default(uuid())
+  name      String         @unique
+  unit      String
+  order     Int            @default(0)
+  entries   JournalEntry[]
+  createdAt DateTime       @default(now())
+
+  @@map("work_type")
+}
+
+model JournalEntry {
+  id         String   @id @default(uuid())
+  date       DateTime
+  workTypeId String
+  workType   WorkType @relation(fields: [workTypeId], references: [id])
+  volume     Float
+  unit       String
+  worker     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([date])
+  @@map("journal_entry")
+}
